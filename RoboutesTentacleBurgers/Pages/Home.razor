@@ -1,0 +1,268 @@
+﻿@page "/"
+
+@implements IDisposable
+
+<PageTitle>Home</PageTitle>
+
+<div class="desktop-only">
+    <SpectralXGLXx />
+</div>
+
+<div class="mobile-only DiabloBlueGlow">
+  
+    
+    <div class="DiabloBlueGlow" style="font-size:150%">Home</div>
+    <div class="DiabloBlueGlow" style="font-size:125%">Welcome to the Tavern of the Rising Sun!</div>
+    <div class="DiabloBlueGlow" style="font-size:125%">Where you nightmares are dreams and your dreams are nightmares!</div>
+    <div class="DiabloBlueGlow" style="font-size:125%">Webgl2 Disabled on Mobile Most of mobile doesnt work correctly on for page viewing until fixed!</div>
+    <div class="DiabloBlueGlow" style="font-size:125%">Webgl2 Does not display correctly on phones only tablets as well</div>
+
+
+    <div class="lavalamp-wrapper">
+        <LavaLampDyn />
+    </div>
+
+    <div class="DiabloRedGlow" style="font-size:125%">
+        <strong>Adult Content Warning:</strong><br />
+        This project contains mature themes and occasional strong language inspired by classic Diablo-style games.<br />
+        It is intended for adults (18+).<br />
+        <br />
+        Note: This is a test build. Formal age verification is not currently implemented.
+    </div>
+
+    <div class="DiabloRedGlow" style="font-size:125%">
+        Contextual Warning: No real-life references are present aside from city names and country names.
+    </div>
+
+    <div class="DiabloRedGlow" style="font-size:125%">
+        Fictional Warning For Games: All representations are virtual recreations of physical reality set in a fiction timeline, not to be interpreted as intending harm to any human, but more oft to inspire mirth.
+    </div>
+
+    <div class="DiabloRedGlow" style="font-size:125%">
+        Photosensitivity Warning: Flashing lights, Flicker Effects, FPS Vertigo
+    </div>
+    <div class="DiabloRedGlow" style="font-size:125%">
+        Physiological Warning: Moderation
+    </div>
+    <div class="DiabloRedGlow" style="font-size:125%">
+        Psychological Warning: Virtual Psychosis, Dementia, Schizophrenia, Intense Horror Themes,
+        Disturbing Imagery, Emotional Volatility, Cognitive Distortion, Paranoia, Hallucinatory Illusions,
+        Unreliable Reality, Dreamlike Disorientation, Existential Dread, Oppressive Atmosphere,
+        Arcane Corruption, Eldritch Whispers, Infernal Influence, Shadow-Born Entities,
+        Cosmic Uncertainty, Moral Ambiguity, Unethical Choices, Manipulation, Deceit,
+        Unreliable Narrators, Psychological Pressure, Dark Humor, Volatile Language,
+        Unsettling Ambience, Surreal Logic, Reality Fracture, Mind-Bending Paradox,
+        Forbidden Knowledge, Esoteric Symbols, Occult Undertones,
+        and every other thematic element capable of evoking extreme psychological tension.
+    </div>
+
+
+    <div class="DiabloRedGlow" style="font-size:125%">
+        If there are any issues with the site, please refer to Privacy for contact information.
+    </div>
+
+    <div class="DiabloYellow" style="font-size:125%">
+        You must clear your web cache when new updates are released.
+    </div>
+
+    <div class="DiabloYellow" style="font-size:125%">
+        If the server is inaccessible while patches are publishing, please check back later.
+    </div>
+
+    <div class="DiabloBlueGlow" style="font-size:125%">💎 Desktop / Laptop PC only for Games. Some mobile games work on certain phones....play at your own risk... Mobile for page view.</div>
+
+    <div class="DiabloBlueGlow" style="font-size:125%">
+        💎 C# object-oriented programming. In development: Spectral GL C# backend CPU rasterizer
+        (Spectral GL GPU C++ frontend to be implemented) WebGL2 GPU Backend with CLR / WASM runtime NetCore 10.
+    </div>
+
+    <div class="DiabloBlueGlow" style="font-size:125%">
+        💎 Minimum CPU: Pentium I — must finish tick logic under 16 ms (solid 60 FPS)
+        or 8 ms (120 FPS potential).
+    </div>
+
+    <div class="DiabloBlueGlow" style="font-size:125%">
+        💎 Minimum GPU: Nvidia Riva TNT, onboard Intel GPU, or any device supporting WebGPU
+        (Intel UHD integrated qualifies).
+    </div>
+
+    <div class="DiabloBlueGlow" style="font-size:125%">
+        💎 Minimum Browser: Latest Chrome, Edge, or Firefox with WebAssembly / WebGPU support.
+    </div>
+
+    <div class="DiabloBlueGlow" style="font-size:125%">
+        💎 Minimum OS: Windows 3.1, Linux, any OS that can handle browser capabilities.
+        DOS OS loads.
+    </div>
+
+    <div class="DiabloBlueGlow" style="font-size:125%">
+        💎 Minimum Network: Interweeb or Waifu required.
+    </div>
+
+    <div class="DiabloBlueGlow" style="font-size:125%">
+        💎 Minimum Civilization Requirement: Electricity. Maybe chair. Snack recommended.
+    </div>
+
+    <div class="DiabloBlueGlow" style="font-size:125%">
+        💎 Performance law crystallized: Objects update at sovereign cadence,
+        capped at 60 FPS, scalable to 120 FPS.
+    </div>
+
+
+    <img src="/iAssets/Roboute001.png" alt="Icon" width="128" height="128">
+
+    <div class="DiabloBlueGlow" style="font-size:125%">Alpharius Says you must consume this heal potion before you travel Human! Click it! Do it now!</div>
+
+    <div class="heal-container">
+        <img src="/iAssets/healpot01.png" alt="Health Potion" class="heal-potion" @onclick="TriggerHeal">
+        <span class="heal-text" style="opacity:@healOpacity">@healMessage</span>
+    </div>
+
+
+
+</div>
+
+
+
+
+@code {
+    private string healMessage = "";
+    private double healOpacity = 0;
+    private System.Timers.Timer? fadeTimer;
+        private double glowPhase = 0;
+    private System.Timers.Timer? glowTimer;
+
+    protected override void OnInitialized()
+    {
+        glowTimer = new System.Timers.Timer(16); // ~60 FPS
+        glowTimer.Elapsed += (_, __) => InvokeAsync(() =>
+        {
+            glowPhase += 0.05;
+            if (glowPhase > Math.PI * 2)
+                glowPhase = 0;
+
+            StateHasChanged();
+        });
+        glowTimer.Start();
+    }
+
+    private string GetGlowStyle()
+    {
+        // Oscillate between 0 and 1
+        double t = (Math.Sin(glowPhase) + 1) / 2;
+
+        // Interpolate glow radius
+        int glowA = (int)(10 + t * 10);  // 10 → 20
+        int glowB = (int)(20 + t * 10);  // 20 → 30
+        int glowC = (int)(30 + t * 10);  // 30 → 40
+
+        // Interpolate color
+        string colorA = "#e60073";
+        string colorB = "#ff4da6";
+
+        // Pick color based on t
+        string glowColor = t < 0.5 ? colorA : colorB;
+
+        return $"text-shadow: 0 0 {glowA}px #fff, 0 0 {glowB}px #fff, 0 0 {glowC}px {glowColor};";
+    }
+
+    public void Dispose()
+    {
+        glowTimer?.Dispose();
+    }
+    private void TriggerHeal()
+    {
+        healMessage = "+5 HP";
+        healOpacity = 1;
+
+        fadeTimer?.Dispose();
+        fadeTimer = new System.Timers.Timer(1500);
+        fadeTimer.Elapsed += (_, __) => InvokeAsync(() =>
+        {
+            healOpacity = 0;
+            StateHasChanged();
+        });
+        fadeTimer.AutoReset = false;
+        fadeTimer.Start();
+
+    }
+
+   
+}
+
+
+<canvas id="novaStarfield" style="position:fixed;top:0;left:0;
+width:100vw;height:100vh;z-index:0;pointer-events:none;"></canvas>
+
+<script>
+    (function(){
+        const c = document.getElementById('novaStarfield');
+        const x = c.getContext('2d');
+        let W, H, stars=[], shooters=[];
+
+        function resize(){ W=c.width=window.innerWidth; H=c.height=window.innerHeight; }
+        resize();
+        window.addEventListener('resize', resize);
+
+        for(let i=0;i<260;i++) stars.push({
+            x:Math.random()*W, y:Math.random()*H,
+            r:Math.random()*1.4+0.2,
+            speed:Math.random()*0.12+0.02,
+            alpha:Math.random()*0.6+0.2,
+            twinkle:Math.random()*Math.PI*2,
+            twinkleSpeed:Math.random()*0.02+0.005,
+            color:Math.random()<0.08?'#39ff14':Math.random()<0.12?'#7dd8ff':'#ffffff'
+        });
+
+        setInterval(()=> shooters.push({
+            x:Math.random()*W, y:Math.random()*H*0.5,
+            len:Math.random()*100+60, speed:Math.random()*8+6,
+            alpha:1, angle:Math.PI/4+(Math.random()-0.5)*0.4
+        }), 3800+Math.random()*2000);
+
+        function draw(){
+            x.clearRect(0,0,W,H);
+            const bg=x.createLinearGradient(0,0,W*0.3,H);
+            bg.addColorStop(0,'rgba(0,4,18,0.0)');
+            bg.addColorStop(0.5,'rgba(0,10,30,0.0)');
+            bg.addColorStop(1,'rgba(0,4,14,0.0)');
+            x.fillStyle=bg; x.fillRect(0,0,W,H);
+
+            stars.forEach(s=>{
+                s.twinkle+=s.twinkleSpeed;
+                x.globalAlpha=s.alpha*(0.7+0.3*Math.sin(s.twinkle));
+                x.fillStyle=s.color;
+                x.beginPath(); x.arc(s.x,s.y,s.r,0,Math.PI*2); x.fill();
+                s.y+=s.speed; if(s.y>H){s.y=0;s.x=Math.random()*W;}
+            });
+            x.globalAlpha=1;
+
+            shooters=shooters.filter(s=>s.alpha>0.02);
+            shooters.forEach(s=>{
+                x.save(); x.globalAlpha=s.alpha;
+                const ex=s.x+Math.cos(s.angle)*s.len;
+                const ey=s.y+Math.sin(s.angle)*s.len;
+                const g=x.createLinearGradient(s.x,s.y,ex,ey);
+                g.addColorStop(0,'rgba(255,255,255,0)');
+                g.addColorStop(0.6,'rgba(200,240,255,0.7)');
+                g.addColorStop(1,'rgba(57,255,20,0.9)');
+                x.strokeStyle=g; x.lineWidth=1.5;
+                x.beginPath(); x.moveTo(s.x,s.y); x.lineTo(ex,ey); x.stroke();
+                x.restore();
+                s.x+=Math.cos(s.angle)*s.speed;
+                s.y+=Math.sin(s.angle)*s.speed;
+                s.alpha-=0.022;
+            });
+            requestAnimationFrame(draw);
+        }
+        draw();
+    })();
+</script>
+
+
+
+
+
+
+
+

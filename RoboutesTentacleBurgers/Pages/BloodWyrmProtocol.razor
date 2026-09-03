@@ -1,0 +1,89 @@
+﻿@page "/BloodWyrmProtocol"
+
+<PageTitle>Blood Wyrm Protocol</PageTitle>
+<div class="DiabloBlueGlow" style="font-size:150%">BloodWyrmProtocol</div>
+
+<div class="DiabloRedGlowIndex" style="font-size:150%">This project has errors with animation flickers on attack and movement and is going to be rebuilt!</div>
+
+
+
+
+
+@using BWP
+<BloodWyrmProtocol2 />
+
+@inject BloodWyrmService Game
+@inject BloodWaveReg WaveReg
+@inject NavigationManager NavManager
+
+
+<div class="bloodwyrm-shell" @onkeydown="Game.HandleKeyDown"
+     @onkeyup="Game.HandleKeyUp" tabindex="0">
+
+    @if (Game.showGameMenu)
+    {
+        <BloodGameMenu OnSectChar="Game.HandleCharSelect" OnOptions="Game.HandleOptions" OnControls="Game.HandleControls" OnQuit="Game.HandleQuit" />
+    }
+    @if (Game.showOptionsMenu)
+    {
+        <BloodOptionsMenu Lighting="Lighting" OnRMainMenu="Game.HandleRMainMenu" />
+    }
+    @if (Game.showControlsMenu)
+    {
+        <BloodControlsMenu OnRMainMenu="Game.HandleRMainMenu" />
+    }
+    @if (Game.showCharacterMenu)
+    {
+        <BloodCharacterSelectMenu OnStart="Game.HandleStart" OnRMainMenu="Game.HandleRMainMenu" OnCharacterSelected="HandleCharacterSelected" />
+    }
+    @if (Game.showInventoryMenu)
+    {
+        <BloodInventory OnInv="Game.HandleInv" CharacterHandle="CharacterHandle" />
+    }
+
+    <!-- Char Hud -->
+
+    <BloodCharHudRender Lighting="Lighting" CharacterHandle="CharacterHandle" />
+
+    <!-- Map BG Viewport-->
+
+    <div class="bloodwyrm-map" style="left:@Game.ViewportXpx; top:@Game.ViewportYpx;">
+
+
+        <!-- Map BG -->
+
+        <img src="/iAssets/GrassMap0022k.png" class="bloodwyrm-bg" />
+
+        <!-- Map Compass -->
+
+
+        <div style="position:absolute; z-index:500; top:10px; left:50%; transform:translateX(-50%);">
+            <button class="glow-buttonmap" @onclick='() => NavManager.NavigateTo("/BloodForest1010")'>North</button>
+        </div>
+        @*
+        <div style="position:absolute; z-index:500; bottom:75px; left:50%; transform:translateX(-50%);">
+            <button class="glow-buttonmap" @onclick='() => Game.TransitionTo("South")'>South</button>
+        </div>
+
+        <div style="position:absolute;z-index:500;  top:50%; right:200px; transform:translateY(-50%);">
+            <button class="glow-buttonmap" @onclick='() => Game.TransitionTo("East")'>East</button>
+        </div>
+        *@
+        <div style="position:absolute;z-index:500;  top:50%; left:10px; transform:translateY(-50%);">
+            <button class="glow-buttonmap" @onclick='() => NavManager.NavigateTo("/BloodTownMap")'>West</button>
+        </div>
+
+        <div style="position:absolute;z-index:500; top:1600px; right:1200px; transform:translateY(-50%);">
+            <button class="glow-buttonmap" @onclick='() => NavManager.NavigateTo("/BloodCaveSys1")'>Caves</button>
+        </div>
+
+        <!-- single composite handle parameter as requested -->
+        <BloodGame allHandle="allhandles" />
+
+        <!-- Static Sets -->
+        @foreach (var obj in BloodStaticObject.BloodStaticRegistry.All)
+        {
+            <div style="@obj.SpriteStyle"></div>
+        }
+    </div>
+</div>
